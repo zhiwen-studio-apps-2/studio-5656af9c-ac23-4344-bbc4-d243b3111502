@@ -1,12 +1,46 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Studio app</title>
-    </head>
-    <body>
-        <div id="app"></div>
-        <script type="module" src="/src/main.js"></script>
-    </body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supertab Launcher</title>
+  </head>
+  <body>
+    <div id="widget">
+      <header class="header">
+        <h1 class="title">My Supertabs</h1>
+        <span id="context-chip" class="chip" hidden></span>
+        <button id="refresh" class="icon-btn" type="button" aria-label="Refresh supertabs">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </header>
+
+      <main class="body">
+        <section id="loading" class="state-panel" aria-label="Loading">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+          <div class="skeleton short"></div>
+        </section>
+
+        <section id="empty" class="state-panel center">
+          <p class="msg">No supertabs yet. Save or publish a page layout and it will show up here.</p>
+          <button id="empty-refresh" class="btn" type="button">Check again</button>
+        </section>
+
+        <section id="error" class="state-panel center" role="alert">
+          <p id="error-msg" class="msg"></p>
+          <button id="retry" class="btn" type="button">Retry</button>
+        </section>
+
+        <section id="data" class="state-panel">
+          <ul id="list" class="list"></ul>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>
