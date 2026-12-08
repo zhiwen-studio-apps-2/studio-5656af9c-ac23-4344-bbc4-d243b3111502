@@ -15,27 +15,42 @@
         </button>
       </header>
 
-      <main class="body">
-        <section id="loading" class="state-panel" aria-label="Loading">
-          <div class="skeleton"></div>
-          <div class="skeleton"></div>
-          <div class="skeleton short"></div>
-        </section>
+      <div id="layout" class="layout">
+        <nav id="side-panel" class="side-panel" aria-label="Filter supertabs">
+          <h2 class="side-title">Show</h2>
+          <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">
+            <span>All</span><span class="filter-count" data-count="all">0</span>
+          </button>
+          <button class="filter-btn" type="button" data-filter="saved" aria-pressed="false">
+            <span>Saved</span><span class="filter-count" data-count="saved">0</span>
+          </button>
+          <button class="filter-btn" type="button" data-filter="published" aria-pressed="false">
+            <span>Published</span><span class="filter-count" data-count="published">0</span>
+          </button>
+        </nav>
 
-        <section id="empty" class="state-panel center">
-          <p class="msg">No supertabs yet. Save or publish a page layout and it will show up here.</p>
-          <button id="empty-refresh" class="btn" type="button">Check again</button>
-        </section>
+        <main class="body">
+          <section id="loading" class="state-panel" aria-label="Loading">
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton short"></div>
+          </section>
 
-        <section id="error" class="state-panel center" role="alert">
-          <p id="error-msg" class="msg"></p>
-          <button id="retry" class="btn" type="button">Retry</button>
-        </section>
+          <section id="empty" class="state-panel center">
+            <p class="msg">No supertabs yet. Save or publish a page layout and it will show up here.</p>
+            <button id="empty-refresh" class="btn" type="button">Check again</button>
+          </section>
 
-        <section id="data" class="state-panel">
-          <ul id="list" class="list"></ul>
-        </section>
-      </main>
+          <section id="error" class="state-panel center" role="alert">
+            <p id="error-msg" class="msg"></p>
+            <button id="retry" class="btn" type="button">Retry</button>
+          </section>
+
+          <section id="data" class="state-panel">
+            <ul id="list" class="list"></ul>
+          </section>
+        </main>
+      </div>
 
       <footer class="footer">
         <span id="status" class="status" role="status" aria-live="polite"></span>

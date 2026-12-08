@@ -1,26 +1,42 @@
 import { connect } from '@here-io/studio';
 import './styles.css';
-import { PLATFORM_CONNECTOR_ID, parseInstrument, parseSupertabs } from './supertabs.js';
+import './panel.css';
+import {
+  PLATFORM_CONNECTOR_ID,
+  countBySource,
+  filterSupertabs,
+  parseInstrument,
+  parseSupertabs,
+} from './supertabs.js';
 
 /** @typedef {import('./supertabs.js').Supertab} Supertab */
+/** @typedef {import('./supertabs.js').SupertabFilter} SupertabFilter */
 /** @typedef {import('./supertabs.js').InstrumentContext} InstrumentContext */
 
 const $ = (id) => document.getElementById(id);
 const panels = { loading: $('loading'), empty: $('empty'), error: $('error'), data: $('data') };
+const layoutEl = $('layout');
 const listEl = $('list');
 const statusEl = $('status');
 const errorMsg = $('error-msg');
 const chipEl = $('context-chip');
+const filterBtns = [...document.querySelectorAll('.filter-btn')];
 
 /** @type {any} */
 let connectors;
 /** @type {InstrumentContext | null} */
 let currentInstrument = null;
+/** @type {Supertab[]} */
+let allItems = [];
+/** @type {SupertabFilter} */
+let activeFilter = 'all';
 
 function showState(state) {
   Object.entries(panels).forEach(([key, el]) => {
     el.classList.toggle('is-visible', key === state);
   });
+  // The left panel only makes sense alongside the list.
+  layoutEl.classList.toggle('has-panel', state === 'data');
 }
 
 function setStatus(text, isError = false) {
@@ -83,6 +99,30 @@ function renderList(/** @type {Supertab[]} */ items) {
   }
 }
 
+/** Update the left panel: counts, disabled empty categories, pressed state. */
+function renderPanel() {
+  const counts = countBySource(allItems);
+  for (const btn of filterBtns) {
+    const key = btn.dataset.filter;
+    const n = counts[key];
+    const countEl = btn.querySelector('.filter-count');
+    if (countEl) countEl.textContent = typeof n === 'number' && isFinite(n) ? n.toLocaleString() : '';
+    btn.disabled = key !== 'all' && n === 0;
+    btn.setAttribute('aria-pressed', String(key === activeFilter));
+  }
+}
+
+function applyFilter() {
+  const counts = countBySource(allItems);
+  if (activeFilter !== 'all' && counts[activeFilter] === 0) activeFilter = 'all';
+  const visible = filterSupertabs(allItems, activeFilter);
+  renderList(visible);
+  renderPanel();
+  const noun = visible.length === 1 ? 'supertab' : 'supertabs';
+  const scope = activeFilter === 'all' ? '' : ' ' + activeFilter;
+  setStatus(visible.length + scope + ' ' + noun);
+}
+
 async function loadSupertabs() {
   showState('loading');
   setStatus('');
@@ -104,13 +144,13 @@ async function loadSupertabs() {
       showError('Unexpected response while loading supertabs.');
       return;
     }
+    allItems = items;
     if (items.length === 0) {
       showState('empty');
       return;
     }
     showState('data');
-    renderList(items);
-    setStatus(items.length + (items.length === 1 ? ' supertab' : ' supertabs'));
+    applyFilter();
   } catch (error) {
     showError(refusalMessage(error));
   }
@@ -174,8 +214,21 @@ function initFdc3() {
   }
 }
 
+function initPanel() {
+  for (const btn of filterBtns) {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.filter;
+      if (next !== 'all' && next !== 'saved' && next !== 'published') return;
+      if (next === activeFilter) return;
+      activeFilter = next;
+      applyFilter();
+    });
+  }
+}
+
 showState('loading');
 initFdc3();
+initPanel();
 $('refresh').addEventListener('click', loadSupertabs);
 $('retry').addEventListener('click', loadSupertabs);
 $('empty-refresh').addEventListener('click', loadSupertabs);
