@@ -1,16 +1,10 @@
 /**
  * @typedef {'saved' | 'published'} SupertabSource
- * @typedef {'all' | SupertabSource} SupertabFilter
  *
  * @typedef {Object} Supertab
  * @property {string} id
  * @property {string} title
  * @property {SupertabSource} source
- *
- * @typedef {Object} SupertabCounts
- * @property {number} all
- * @property {number} saved
- * @property {number} published
  *
  * @typedef {Object} InstrumentContext
  * @property {string} ticker
@@ -58,28 +52,6 @@ export function parseSupertabs(result) {
     byKey.set(row.source + ':' + row.id, { id: row.id, title: row.title, source: row.source });
   }
   return [...byKey.values()];
-}
-
-/**
- * Count supertabs per source. Raw numbers only; formatting lives in the UI.
- * @param {Supertab[]} items
- * @returns {SupertabCounts}
- */
-export function countBySource(items) {
-  const counts = { all: items.length, saved: 0, published: 0 };
-  for (const item of items) counts[item.source] += 1;
-  return counts;
-}
-
-/**
- * Filter supertabs by source.
- * @param {Supertab[]} items
- * @param {SupertabFilter} filter
- * @returns {Supertab[]}
- */
-export function filterSupertabs(items, filter) {
-  if (filter === 'saved' || filter === 'published') return items.filter((x) => x.source === filter);
-  return items;
 }
 
 /**
